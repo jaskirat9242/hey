@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hey Shreya</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --card: #171a2e;
+      --text: #e9ebff;
+      --accent: #ff7aa2;
+      --accent-2: #7afcff;
+    }
+    body.light {
+      --bg: #f7f7fb;
+      --card: #ffffff;
+      --text: #1c1e2e;
+      --accent: #ff5f8f;
+      --accent-2: #3cc7d6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(255,122,162,.25), transparent 40%),
+        radial-gradient(900px 500px at 90% 10%, rgba(122,252,255,.25), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+    }
+    .card {
+      width: min(900px, 92vw);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)), var(--card);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.35);
+      position: relative;
+    }
+    .badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 8px; }
+    .sub { opacity: .8; margin-bottom: 18px; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      font-weight: 700;
+    }
+    .btn.secondary { background: rgba(255,255,255,.12); color: var(--text); }
+    .grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; margin-top: 18px; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background: rgba(255,255,255,.06); border-radius: 16px; padding: 18px; }
+    .quote { font-size: 1.15rem; line-height: 1.6; min-height: 3.5em; }
+    .hidden { display: none; }
+    .heart { position: fixed; bottom: -10px; animation: float 4s linear forwards; }
+    @keyframes float { to { transform: translateY(-110vh); opacity: 0; } }
+    .toggle { position: absolute; left: 16px; top: 16px; }
+    audio { width: 100%; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="toggle"><button class="btn secondary" id="theme">Toggle theme</button></div>
+    <div class="badge">Interactive ✨</div>
+
+    <h1>Hey Shreya</h1>
+    <p class="sub">A small page with a big smile</p>
+
+    <div class="row">
+      <button class="btn" id="reveal">Reveal first line</button>
+      <button class="btn secondary" id="hearts">Send hearts</button>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>Lyrics</h3>
+        <div class="quote hidden" id="message"></div>
+      </div>
+      <div class="panel">
+        <h3>Song</h3>
+        <audio id="song" controls preload="metadata">
+          <source src="line-without-a-hook.mp3" type="audio/mpeg" />
+          Your browser does not support audio.
+        </audio>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const revealBtn = document.getElementById('reveal');
+    const heartsBtn = document.getElementById('hearts');
+    const msg = document.getElementById('message');
+    const themeBtn = document.getElementById('theme');
+    const song = document.getElementById('song');
+
+    const lyrics = [
+      { time: 0, text: "'Cause there is something and there is nothing" },
+      { time: 4, text: "There is nothing in between" },
+      { time: 8, text: "And in my eyes there is a tiny dancer" },
+      { time: 12, text: "Watching over me he's singing" },
+      { time: 16, text: "She's a she's a lady and I am just a boy" },
+      { time: 22, text: "He's singing she's a she's a lady and I am just a line without a hook" },
+      { time: 30, text: "Oh baby I am a wreck when I'm without you" },
+      { time: 36, text: "I need you here to stay" },
+      { time: 40, text: "Broke all my bones that day I found you" },
+      { time: 46, text: "Crying at the lake" },
+      { time: 50, text: "Was it something I said to make you feel like you're a burden Oh" },
+      { time: 58, text: "And if I could take it all back" },
+      { time: 62, text: "I swear that I would pull you from the tide" }
+    ];
+
+    let currentLyricIndex = -1;
+    let typingTimer = null;
+
+    function typeText(text) {
+      if (typingTimer) clearInterval(typingTimer);
+      msg.classList.remove('hidden');
+      const lineEl = document.createElement('div');
+      lineEl.style.marginBottom = '0.6em';
+      msg.appendChild(lineEl);
+      let i = 0;
+      typingTimer = setInterval(() => {
+        lineEl.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(typingTimer);
+          typingTimer = null;
+        }
+      }, 45);
+    }
+
+    // Test case: manual reveal
+    revealBtn.addEventListener('click', () => {
+      currentLyricIndex = 0;
+      typeText(lyrics[0].text);
+    });
+
+    heartsBtn.addEventListener('click', () => {
+      for (let i = 0; i < 12; i++) {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = ['❤','💖','✨'][Math.floor(Math.random() * 3)];
+        h.style.left = Math.random() * 100 + 'vw';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 4000);
+      }
+    });
+
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+    });
+
+    // Test case: lyric sync
+    song.addEventListener('timeupdate', () => {
+      const t = song.currentTime;
+      for (let i = lyrics.length - 1; i >= 0; i--) {
+        if (t >= lyrics[i].time && currentLyricIndex !== i) {
+          currentLyricIndex = i;
+          typeText(lyrics[i].text);
+          break;
+        }
+      }
+    });
+
+    // Reset on end
+    song.addEventListener('ended', () => {
+      currentLyricIndex = -1;
+      msg.innerHTML = '';
+      msg.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
